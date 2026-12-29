@@ -2,7 +2,7 @@
 
 Free Astro website template for residential and commercial plumbing companies, featuring emergency service highlights, service pages, FAQs, articles, and a built-in contact form.
 
-[Try Editing Live (No Signup)](https://growthautomations.com/templates/plumbing-bold?utm_source=github&utm_medium=template&utm_campaign=astro-plumbing-bold-starter#try-editing) · [Launch Free on Growth Automations (1 Click)](https://growthautomations.com/start?template=plumbing-bold&utm_source=github&utm_medium=template&utm_campaign=astro-plumbing-bold-starter) · [Template Details](https://growthautomations.com/templates/plumbing-bold?utm_source=github&utm_medium=template&utm_campaign=astro-plumbing-bold-starter)
+[Live Demo](https://ga-theme-plumbing-bold.growthautomations.app) · [Try Editing Live (No Signup)](https://growthautomations.com/templates/plumbing-bold?utm_source=github&utm_medium=template&utm_campaign=astro-plumbing-bold-starter#try-editing) · [Launch Free on Growth Automations (1 Click)](https://growthautomations.com/start?template=plumbing-bold&utm_source=github&utm_medium=template&utm_campaign=astro-plumbing-bold-starter) · [Template Details](https://growthautomations.com/templates/plumbing-bold?utm_source=github&utm_medium=template&utm_campaign=astro-plumbing-bold-starter)
 
 [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https%3A%2F%2Fgithub.com%2FGrowth-Automations-Templates%2Fastro-plumbing-bold-starter)
 
