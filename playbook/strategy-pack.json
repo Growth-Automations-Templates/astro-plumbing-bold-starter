@@ -1,0 +1,471 @@
+{
+  "slug": "plumbing-launch-pack",
+  "title": "Plumbing Launch Pack",
+  "description": "Built for local plumbing crews to capture urgent leaks and planned replacements cleanly, follow up every written quote without chasing, and turn completed jobs into reviews and yearly maintenance check-ins.",
+  "version": 1,
+  "changes": null,
+  "definition": {
+    "items": [
+      {
+        "key": "plumbing_quote_request",
+        "kind": "form",
+        "name": "Plumbing quote and triage request",
+        "content": {
+          "fields": [
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Your name",
+              "required": true
+            },
+            {
+              "name": "phone",
+              "type": "tel",
+              "label": "Phone number",
+              "required": true
+            },
+            {
+              "name": "email",
+              "type": "email",
+              "label": "Email address",
+              "required": true
+            },
+            {
+              "name": "zip_or_town",
+              "type": "text",
+              "label": "Town or ZIP code",
+              "required": true
+            },
+            {
+              "name": "issue_type",
+              "type": "select",
+              "label": "What do you need help with?",
+              "options": [
+                "Active leak or burst pipe",
+                "Water heater repair or replacement",
+                "Clogged drain or sewer backup",
+                "Fixture, toilet, or faucet install",
+                "Sump pump or repipe quote",
+                "Other plumbing work"
+              ],
+              "required": true
+            },
+            {
+              "name": "urgency",
+              "type": "select",
+              "label": "How soon do you need a plumber?",
+              "options": [
+                "Urgent today",
+                "Within a few days",
+                "Planning ahead / getting quotes"
+              ],
+              "required": true
+            },
+            {
+              "name": "message",
+              "type": "textarea",
+              "label": "Tell us what is happening",
+              "required": true,
+              "placeholder": "Where is the issue, and can you share a quick photo if we text back?"
+            }
+          ],
+          "submitText": "Request plumbing help",
+          "description": "Captures issue type, urgency, and town so dispatch knows what truck to send.",
+          "successMessage": "Thanks. We received your plumbing request and will follow up shortly. For active flooding, shut off your main valve and call us right away."
+        },
+        "widgetKey": "contact_quote"
+      },
+      {
+        "key": "plumbing_urgent_callback",
+        "kind": "form",
+        "name": "Fast plumbing callback",
+        "content": {
+          "fields": [
+            {
+              "name": "name",
+              "type": "text",
+              "label": "Your name",
+              "required": true
+            },
+            {
+              "name": "phone",
+              "type": "tel",
+              "label": "Phone number",
+              "required": true
+            },
+            {
+              "name": "zip_or_town",
+              "type": "text",
+              "label": "Town or ZIP code",
+              "required": true
+            },
+            {
+              "name": "issue_focus",
+              "type": "select",
+              "label": "Main issue",
+              "options": [
+                "Emergency leak",
+                "No hot water",
+                "Backed-up drain",
+                "Planned repair quote"
+              ]
+            }
+          ],
+          "submitText": "Call me back",
+          "description": "Short phone-first form for homeowners who want a quick dispatch call.",
+          "successMessage": "Got it. Our local office will call you back shortly."
+        },
+        "widgetKey": "home_callback"
+      },
+      {
+        "key": "plumbing_estimate_visit",
+        "kind": "booking_type",
+        "name": "On-site plumbing estimate",
+        "content": {
+          "summary": "A licensed plumber inspects the issue, explains repair or replacement options plainly, and gives clear upfront pricing.",
+          "durationMinutes": 45
+        },
+        "widgetKey": "services_estimate"
+      },
+      {
+        "key": "plumbing_jobs",
+        "kind": "pipeline",
+        "name": "Plumbing Jobs",
+        "content": {
+          "stages": [
+            {
+              "key": "new",
+              "name": "New",
+              "rottenDays": 1,
+              "probability": 10
+            },
+            {
+              "key": "dispatched",
+              "name": "Dispatched",
+              "rottenDays": 3,
+              "probability": 35
+            },
+            {
+              "key": "quoted",
+              "name": "Quoted",
+              "rottenDays": 10,
+              "probability": 55
+            },
+            {
+              "key": "scheduled",
+              "name": "Scheduled",
+              "rottenDays": null,
+              "probability": 85
+            },
+            {
+              "key": "done",
+              "name": "Done",
+              "rottenDays": null,
+              "probability": 100
+            }
+          ],
+          "markers": {
+            "done": "done",
+            "quoted": "quoted"
+          }
+        }
+      },
+      {
+        "key": "plumbing_quote_follow_up",
+        "kind": "follow_up",
+        "name": "Plumbing quote follow-up",
+        "content": {
+          "steps": [
+            {
+              "body": "<p>Hi {{firstName|there}},</p><p>Just making sure the plumbing estimate we put together came through clearly. Happy to explain repair vs. replacement options, parts warranties, or timing.</p><p>Reply here or call {{businessPhone}} anytime.</p><p>{{businessName}}</p>",
+              "subject": "Checking in on your plumbing quote — {{businessName}}",
+              "waitDays": 1
+            },
+            {
+              "body": "<p>Hi {{firstName|there}},</p><p>One quick final check-in on the quote from {{businessName}}. If you already got taken care of, no worries at all — and if you want to hold a spot on the schedule, just reply here or call {{businessPhone}}.</p><p>{{businessName}}<br>{{businessPhone}}</p>",
+              "subject": "Still need help with your plumbing project?",
+              "waitDays": 3
+            }
+          ],
+          "description": "Two polite check-ins after sending a quote: Day 1 and Day 4, stopping on reply."
+        }
+      },
+      {
+        "key": "plumbing_quoted_starts_follow_up",
+        "kind": "stage_trigger",
+        "name": "Moving a job to Quoted starts quote follow-up",
+        "content": {
+          "stage": "quoted",
+          "action": "start_follow_up",
+          "followUp": "plumbing_quote_follow_up",
+          "pipeline": "plumbing_jobs"
+        }
+      },
+      {
+        "key": "plumbing_post_job_retention",
+        "kind": "task_book",
+        "name": "Post-job review and annual check-in",
+        "content": {
+          "steps": [
+            {
+              "key": "send_review_link",
+              "who": "job_owner",
+              "why": "Same-day requests earn the highest response rate from relieved homeowners.",
+              "title": "Send direct Google review link while the repair is fresh",
+              "dueDays": 1
+            },
+            {
+              "key": "seven_day_check",
+              "who": "job_owner",
+              "why": "Catches minor adjustments early and builds word-of-mouth trust.",
+              "title": "Quick check-in confirming zero drips and clean water pressure",
+              "dueDays": 7
+            },
+            {
+              "key": "annual_heater_flush",
+              "who": "installer",
+              "why": "Brings past repair customers back for steady preventive maintenance.",
+              "title": "12-month water heater flush and shut-off valve check reminder",
+              "dueDays": 360
+            }
+          ],
+          "description": "Turns completed plumbing repairs into local Google reviews and yearly checkups."
+        }
+      },
+      {
+        "key": "plumbing_done_starts_checklist",
+        "kind": "stage_trigger",
+        "name": "Moving a job to Done starts retention checklist",
+        "content": {
+          "stage": "done",
+          "action": "start_checklist",
+          "pipeline": "plumbing_jobs",
+          "checklist": "plumbing_post_job_retention"
+        }
+      },
+      {
+        "key": "weekly_posting_times",
+        "kind": "social_schedule",
+        "name": "Weekly posting times",
+        "content": {
+          "times": [
+            {
+              "day": 2,
+              "time": "08:00",
+              "networks": [
+                "facebook",
+                "linkedin"
+              ]
+            },
+            {
+              "day": 4,
+              "time": "11:30",
+              "networks": [
+                "facebook",
+                "instagram"
+              ]
+            },
+            {
+              "day": 6,
+              "time": "09:00",
+              "networks": [
+                "facebook"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "plays": [
+      {
+        "key": "enquiry",
+        "why": "Captures issue type, urgency, and town upfront so dispatch rolls prepared.",
+        "lane": "customer",
+        "when": {
+          "kind": "in_order"
+        },
+        "items": [
+          "plumbing_quote_request",
+          "plumbing_urgent_callback"
+        ],
+        "title": "Homeowner sends a plumbing triage or callback request",
+        "onByDefault": true,
+        "buyerMayChange": true
+      },
+      {
+        "key": "job_opens",
+        "why": "Nothing sits buried in missed calls, texts, or a messy inbox.",
+        "lane": "automatic",
+        "when": {
+          "kind": "stage",
+          "stage": "new"
+        },
+        "items": [
+          "plumbing_jobs"
+        ],
+        "title": "Every new request opens under New",
+        "onByDefault": true,
+        "buyerMayChange": true
+      },
+      {
+        "key": "book_slot",
+        "why": "Stops calendar phone tag on water heaters and planned plumbing upgrades.",
+        "lane": "customer",
+        "when": {
+          "kind": "in_order"
+        },
+        "items": [
+          "plumbing_estimate_visit"
+        ],
+        "title": "Homeowner books an on-site plumbing estimate",
+        "onByDefault": false,
+        "buyerMayChange": true
+      },
+      {
+        "key": "mark_quoted",
+        "why": "Signals that an estimate is out so automatic follow-ups take over.",
+        "lane": "owner",
+        "when": {
+          "kind": "stage",
+          "stage": "quoted"
+        },
+        "items": [
+          "plumbing_quoted_starts_follow_up"
+        ],
+        "title": "Send upfront options and move the job to Quoted",
+        "onByDefault": false,
+        "buyerMayChange": true
+      },
+      {
+        "key": "auto_follow_up",
+        "why": "Recovers water-heater and repipe estimates and stops the instant they reply.",
+        "lane": "automatic",
+        "when": {
+          "kind": "stage",
+          "stage": "quoted"
+        },
+        "items": [
+          "plumbing_quote_follow_up"
+        ],
+        "title": "Two short quote check-ins send automatically",
+        "onByDefault": false,
+        "buyerMayChange": true
+      },
+      {
+        "key": "post_job_checklist",
+        "why": "Earns steady Google reviews and turns one-off repairs into repeat customers.",
+        "lane": "owner",
+        "when": {
+          "kind": "stage",
+          "stage": "done"
+        },
+        "items": [
+          "plumbing_done_starts_checklist",
+          "plumbing_post_job_retention"
+        ],
+        "title": "Complete post-job review and annual check-in tasks",
+        "onByDefault": true,
+        "buyerMayChange": true
+      },
+      {
+        "key": "weekly_social",
+        "why": "Keeps your shop familiar in neighborhood feeds before pipes burst.",
+        "lane": "owner",
+        "when": {
+          "kind": "every",
+          "every": "week"
+        },
+        "items": [
+          "weekly_posting_times"
+        ],
+        "title": "Share weekly plumbing tips and finished work locally",
+        "onByDefault": true,
+        "buyerMayChange": true
+      }
+    ],
+    "questions": [
+      {
+        "key": "shop_name",
+        "help": "Shown as the sender on your follow-up emails.",
+        "label": "What is your plumbing company called?",
+        "target": {
+          "kind": "live",
+          "field": "businessName"
+        },
+        "required": true
+      },
+      {
+        "key": "shop_phone",
+        "help": "Printed in your emails so customers can call instead of replying.",
+        "label": "Best dispatch phone number for urgent calls",
+        "target": {
+          "kind": "live",
+          "field": "businessPhone"
+        },
+        "required": true
+      },
+      {
+        "key": "shop_street",
+        "help": "Emails to customers must show a postal address.",
+        "label": "Office or mailing address",
+        "target": {
+          "kind": "live",
+          "field": "businessAddress"
+        }
+      },
+      {
+        "key": "shop_city",
+        "label": "Primary town or service hub",
+        "target": {
+          "kind": "live",
+          "field": "businessCity"
+        }
+      },
+      {
+        "key": "shop_hours",
+        "help": "For example: Mon to Sat, 7 to 6.",
+        "label": "Standard service hours",
+        "target": {
+          "kind": "live",
+          "field": "businessHours"
+        }
+      }
+    ],
+    "launchSteps": [
+      {
+        "key": "check_details",
+        "title": "Check your business name, phone, and mailing address",
+        "detail": "These appear on every customer follow-up email the pack sends."
+      },
+      {
+        "key": "sending_address",
+        "title": "Set up the email address your messages come from",
+        "detail": "Automatic follow-up emails stay paused until a sending address is verified.",
+        "doneWhen": {
+          "check": "sending_address"
+        }
+      },
+      {
+        "key": "try_quote_form",
+        "title": "Submit your own main request form once",
+        "detail": "Confirm the submission lands cleanly in Contacts and opens a new tracked job."
+      },
+      {
+        "key": "review_emails",
+        "title": "Read the follow-up emails and tune them to sound like you",
+        "detail": "Follow-ups arrive turned off so nothing goes out before you review them."
+      },
+      {
+        "key": "turn_on_follow_up",
+        "title": "Turn the automatic follow-up on",
+        "detail": "Once on, moving a job to the quoted stage starts the follow-up automatically.",
+        "doneWhen": {
+          "item": "plumbing_quote_follow_up",
+          "check": "item_on"
+        }
+      }
+    ],
+    "leadBecomesJob": true,
+    "definitionVersion": 2
+  }
+}
